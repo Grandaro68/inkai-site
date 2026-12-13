@@ -1,0 +1,7 @@
+---
+// The name as a mark: stencil capitals, the diaeresis of the Ï drawn as two
+// four-pointed stars. Screen readers and copy-paste still get "INKAÏ".
+import Star from './Star.astro';
+import { site } from '../data/site';
+---
+<span class="wm"><span class="sr-only">{site.name}</span><span aria-hidden="true">INKA<span class="wm-i">I<span class="wm-stars"><Star /><Star /></span></span></span></span>

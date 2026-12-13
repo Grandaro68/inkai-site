@@ -1,0 +1,20 @@
+---
+import { socials } from '../data/socials';
+import { useT, type Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<ul class="social-list" role="list">
+  {socials.map((s) => (
+    <li>
+      {s.kind === 'wechat' ? (
+        <button type="button" data-wechat-open data-track="social-wechat"><span>{s.label}</span><span class="sub">{s.handle} ↗</span></button>
+      ) : (
+        <a href={s.url} target="_blank" rel="noopener me" data-track={`social-${s.id}`} data-print-url={s.url}>
+          <span>{s.label}</span><span class="sub">{s.handle} ↗<span class="sr-only"> ({t('ext')})</span></span>
+        </a>
+      )}
+    </li>
+  ))}
+</ul>

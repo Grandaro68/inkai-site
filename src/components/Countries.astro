@@ -1,0 +1,27 @@
+---
+// Selected appearances grouped by country: the international picture at a glance.
+import { selectedPast, numDate } from '../lib/events';
+import type { Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const list = selectedPast();
+const order = [...new Set(list.map((e) => e.cc))];
+---
+<div class="countries">
+  {order.map((cc) => {
+    const rows = list.filter((e) => e.cc === cc);
+    return (
+      <div>
+        <h3 class="display">{rows[0].country[lang]}</h3>
+        <ul role="list">
+          {rows.map((e) => (
+            <li>
+              <span>{e.name}{e.venue && e.venue !== e.name ? ` — ${e.venue}` : e.organizer && e.organizer !== e.name ? ` — ${e.organizer}` : ''}</span>
+              <span class="sub muted">{e.city[lang]} · <time datetime={e.date}>{numDate(e.date)}</time></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  })}
+</div>

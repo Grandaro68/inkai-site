@@ -1,0 +1,48 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Label from '../../components/Label.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { site } from '../../data/site';
+import { bios } from '../../data/bios';
+import { pressPhotos } from '../../data/press';
+import { person } from '../../lib/schema';
+import { href, useT, langPaths, paras, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const [, smoke, cables] = pressPhotos;
+const share = await getImage({ src: pressPhotos[0].src, width: 1200, format: 'jpg' });
+const text = paras(bios.extended[lang]);
+---
+<Base lang={lang} path="/about/" title={t('about.title')} description={t('about.desc')} jsonld={[person(lang, share.src)]}>
+  <div class="wrap page-head"><h1 class="display h-page">{t('about.h1')}</h1></div>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <Image src={smoke.src} alt={smoke.alt[lang]} widths={[400, 640, 960]} sizes="(min-width: 56rem) 38vw, 100vw" loading="eager" quality={70} />
+        <div style="margin-top:2.5rem">
+          <Label>{t('about.facts')}</Label>
+          <dl class="facts">
+            <div><dt class="sub">{t('about.based')}</dt><dd>{site.base[lang]}</dd></div>
+            <div><dt class="sub">{t('about.sound')}</dt><dd>{site.genres.join(', ')}</dd></div>
+            <div><dt class="sub">{t('about.tempo')}</dt><dd>{site.bpm} BPM</dd></div>
+            <div><dt class="sub">{t('about.collective')}</dt><dd><a href={site.collective.url} target="_blank" rel="noopener">{site.collective.name}</a> — {site.collective.role[lang]}</dd></div>
+            <div><dt class="sub">{t('about.played')}</dt><dd>{site.territories[lang]}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="prose big">
+        {text.map((p) => <p>{p}</p>)}
+        <div style="margin-top:2.5rem">
+          <Image src={cables.src} alt={cables.alt[lang]} widths={[400, 640, 960]} sizes="(min-width: 56rem) 55vw, 100vw" quality={70} />
+        </div>
+        <p class="muted" style="margin-top:2rem">{t('about.pressLead')}</p>
+        <a class="btn" href={href(lang, '/epk/')} data-track="about-epk">{t('cta.epk')}</a>
+      </div>
+    </div>
+  </section>
+
+  <ContactBand lang={lang} />
+</Base>

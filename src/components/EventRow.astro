@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import type { TourEvent } from '../data/events';
+import { typeLabel } from '../data/events';
+import { numDate, longDate } from '../lib/events';
+import { useT, type Lang } from '../lib/i18n';
+interface Props { event: TourEvent; lang: Lang; featured?: boolean; detail?: boolean }
+const { event: e, lang, featured = false, detail = true } = Astro.props;
+const t = useT(lang);
+const sub = [e.venue && e.venue !== e.name ? e.venue : null, e.organizer && e.organizer !== e.name ? `${t('dates.with')} ${e.organizer}` : null].filter(Boolean).join(' · ');
+const subLine = [sub, detail && e.note ? e.note[lang] : null].filter(Boolean).join(' · ');
+const off = e.status !== 'confirmed';
+---
+<li class:list={['event', { featured, 'is-off': e.status === 'cancelled' }]} data-event-date={e.date} data-event-tz={e.tz}>
+  <time class="event-date sub" datetime={e.date} title={longDate(e.date, lang)}>{numDate(e.date)}</time>
+  <div>
+    <h3 class="event-name display">{e.name}</h3>
+    {subLine && <p class="event-sub" style="margin:0">{subLine}</p>}
+  </div>
+  <p class="event-place" style="margin:0">{e.city[lang]}, {e.country[lang]}</p>
+  <div>
+    <p class="event-tags sub" style="margin:0">
+      {off && <span class="tag alert">{t(e.status === 'cancelled' ? 'status.cancelled' : 'status.postponed')}</span>}
+      <span class="tag">{typeLabel[e.type][lang]}</span>
+    </p>
+    {(e.ticketUrl || e.eventUrl) && (
+      <p class="event-actions" style="margin-bottom:0">
+        {e.ticketUrl && e.status === 'confirmed' && <a class="btn primary" href={e.ticketUrl} target="_blank" rel="noopener" data-track="tickets">{t('cta.tickets')}<span class="sr-only"> ({t('ext')})</span></a>}
+        {e.eventUrl && <a class="btn ghost" href={e.eventUrl} target="_blank" rel="noopener">{t('cta.eventPage')}<span class="sr-only"> ({t('ext')})</span></a>}
+      </p>
+    )}
+  </div>
+  {detail && e.poster && (
+    <details>
+      <summary class="sub">{t('cta.poster')}</summary>
+      <figure class="poster">
+        <Image src={e.poster.src} alt={`${e.name} — ${numDate(e.date)}`} widths={[480, 900]} sizes="(min-width: 48rem) 30rem, 90vw" quality={80} />
+        <figcaption class="sub">{e.poster.credit[lang]}</figcaption>
+      </figure>
+    </details>
+  )}
+</li>

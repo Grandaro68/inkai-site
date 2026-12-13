@@ -1,0 +1,29 @@
+---
+import Label from './Label.astro';
+import Socials from './Socials.astro';
+import { site } from '../data/site';
+import { href, useT, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; heading?: string; showEpk?: boolean }
+const { lang, heading, showEpk = true } = Astro.props;
+const t = useT(lang);
+const c = site.contact;
+---
+<section class="section band-red" id="contact" aria-labelledby="contact-h">
+  <div class="wrap split rev">
+    <div>
+      <Label>{c.role[lang]}</Label>
+      <h2 class="display h-sec" id="contact-h">{heading ?? t('home.contact')}</h2>
+      <div class="email-fit"><a class="email-xl" href={`mailto:${c.email}`} data-track="booking-email">{c.email}</a></div>
+      <p>{c.name} — {c.role[lang]}. {t('home.contactLead')}</p>
+      <div class="btns no-print">
+        <a class="btn solid-dark" href={href(lang, '/booking/')} data-track="cta-booking">{t('cta.booking')}</a>
+        <button class="btn dark" type="button" data-copy={c.email} data-done={t('cta.copied')} data-track="copy-email">{t('cta.copyEmail')}</button>
+        {showEpk && <a class="btn dark" href={href(lang, '/epk/')} data-track="cta-epk">{t('cta.epk')}</a>}
+      </div>
+    </div>
+    <div>
+      <Label>{t('home.follow')}</Label>
+      <Socials lang={lang} />
+    </div>
+  </div>
+</section>

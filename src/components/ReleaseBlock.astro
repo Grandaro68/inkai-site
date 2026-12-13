@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { Release } from '../data/releases';
+import { longDate } from '../lib/events';
+import { useT, type Lang } from '../lib/i18n';
+interface Props { release: Release; lang: Lang; level?: 'h2' | 'h3' }
+const { release: r, lang, level = 'h3' } = Astro.props;
+const t = useT(lang);
+const H = level;
+const slot = `sc-${r.id}`;
+---
+<article class="split">
+  <div class="frame">
+    <Image src={r.artwork} alt={`${r.title} — artwork`} widths={[360, 640, 960]} sizes="(min-width: 56rem) 38vw, 100vw" quality={72} />
+  </div>
+  <div>
+    <H class="display h-item">{r.title}</H>
+    <dl class="meta">
+      <dt class="sub">{lang === 'fr' ? 'Artistes' : 'Artists'}</dt><dd>{r.artists}</dd>
+      <dt class="sub">{t('music.released')}</dt><dd><time datetime={r.date}>{longDate(r.date, lang).replace(/^\S+\s/, '')}</time> · {r.type[lang]}</dd>
+      {r.label && <><dt class="sub">Label</dt><dd>{r.label}</dd></>}
+    </dl>
+    {r.note && <p>{r.note[lang]}</p>}
+    {r.soundcloud && (
+      <div class="no-print">
+        <button class="btn primary" type="button" data-embed="soundcloud" data-url={r.soundcloud} data-slot={slot} data-title={`${r.title} — SoundCloud`} data-track="play-soundcloud">
+          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" fill="currentColor"><path d="M1 0l9 5-9 5z"/></svg>{t('music.playSc')}
+        </button>
+        <div class="sc-slot" id={slot} hidden style="margin-top:1rem"></div>
+      </div>
+    )}
+    <p class="sub muted" style="margin:1.5rem 0 .6rem">{t('music.listenOn')}</p>
+    <div class="links">
+      {r.links.map((l) => (
+        <a class="btn ghost" href={l.url} target="_blank" rel="noopener" data-track={`listen-${l.label.toLowerCase().replace(/\s+/g, '-')}`} data-print-url={l.url}>{l.label} ↗<span class="sr-only"> ({t('ext')})</span></a>
+      ))}
+    </div>
+    <ul class="url-list print-only">{r.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+  </div>
+</article>

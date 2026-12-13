@@ -1,0 +1,132 @@
+---
+import '@fontsource/krona-one/latin-400.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '../styles/global.css';
+import displayUrl from '../assets/fonts/Ethnocentric-Regular.otf?url';
+import textUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import { href, locales, defaultLang, ogLocale, useT, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  path: string; // site path without language prefix, e.g. '/music/'
+  title: string;
+  description: string;
+  image?: string; // absolute path of the share image
+  jsonld?: object[];
+  noindex?: boolean;
+}
+const { lang, path, title, description, image = '/og.jpg', jsonld = [], noindex = false } = Astro.props;
+const t = useT(lang);
+const abs = (p: string) => new URL(p, site.url).href;
+const canonical = abs(href(lang, path));
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, path))} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(href(defaultLang, path))} />}
+    <meta name="theme-color" content="#070506" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={displayUrl} as="font" type="font/otf" crossorigin />
+    <link rel="preload" href={textUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    {site.goatcounter && (
+      <script is:inline data-goatcounter={`https://${site.goatcounter}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('nav.skip')}</a>
+    <Header lang={lang} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <p class="sr-only" role="status" aria-live="polite" id="live"></p>
+
+    <script is:inline>
+      (() => {
+        const live = document.getElementById('live');
+        const say = (m) => { if (live) { live.textContent = ''; setTimeout(() => (live.textContent = m), 30); } };
+        const track = (name) => { try { window.goatcounter && window.goatcounter.count({ path: 'event/' + name, title: name, event: true }); } catch (e) {} };
+
+        document.addEventListener('click', async (ev) => {
+          const el = ev.target.closest('[data-track],[data-copy],[data-copy-from],[data-embed],[data-wechat-open]');
+          if (!el) return;
+          if (el.dataset.track) track(el.dataset.track);
+
+          // Copy to clipboard
+          if (el.dataset.copy !== undefined || el.dataset.copyFrom) {
+            const src = el.dataset.copyFrom && document.getElementById(el.dataset.copyFrom);
+            const text = src ? src.innerText.trim() : el.dataset.copy === 'url' ? location.href.split('#')[0] : el.dataset.copy;
+            try { await navigator.clipboard.writeText(text); } catch (e) {
+              const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select();
+              try { document.execCommand('copy'); } catch (e2) {} ta.remove();
+            }
+            const old = el.dataset.label || el.textContent; el.dataset.label = old;
+            el.textContent = el.dataset.done || 'Copied'; say(el.textContent);
+            setTimeout(() => (el.textContent = old), 2000);
+          }
+
+          // Players load only on request
+          if (el.dataset.embed === 'youtube') {
+            const f = document.createElement('iframe');
+            f.src = 'https://www.youtube-nocookie.com/embed/' + el.dataset.id + '?autoplay=1&rel=0';
+            f.title = el.dataset.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+            f.referrerPolicy = 'strict-origin-when-cross-origin';
+            const box = document.createElement('div'); box.className = 'facade'; box.style.cursor = 'default'; box.append(f);
+            el.replaceWith(box); f.focus();
+          }
+          if (el.dataset.embed === 'soundcloud') {
+            const f = document.createElement('iframe');
+            f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(el.dataset.url) + '&color=%23bf0426&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false';
+            f.title = el.dataset.title; f.allow = 'autoplay';
+            const slot = document.getElementById(el.dataset.slot); slot.hidden = false; slot.append(f); el.hidden = true; f.focus();
+          }
+
+          if (el.dataset.wechatOpen !== undefined) {
+            const d = document.querySelector('dialog.wechat'); if (d && d.showModal) d.showModal();
+          }
+        });
+
+        // A date that has passed since the last publication joins the history at once.
+        const today = (tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() - 432e5));
+        const pastList = document.querySelector('[data-past-list]');
+        document.querySelectorAll('[data-upcoming] [data-event-date]').forEach((row) => {
+          let gone = false; try { gone = row.dataset.eventDate < today(row.dataset.eventTz); } catch (e) {}
+          if (!gone) return;
+          const list = row.parentElement;
+          if (pastList) { row.classList.remove('featured'); pastList.prepend(row); } else row.remove();
+          if (!list.children.length) { list.hidden = true; const empty = document.querySelector('[data-upcoming-empty]'); if (empty) empty.hidden = false; }
+        });
+        document.querySelectorAll('[data-next-date]').forEach((el) => {
+          let gone = false; try { gone = el.dataset.nextDate < today(el.dataset.nextTz); } catch (e) {}
+          if (gone) { el.hidden = true; const alt = document.querySelector('[data-next-empty]'); if (alt) alt.hidden = false; }
+        });
+      })();
+    </script>
+  </body>
+</html>

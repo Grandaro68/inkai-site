@@ -1,0 +1,13 @@
+---
+// Click-to-load player: nothing from YouTube is requested before the visitor presses play.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { youtubeId: string; title: string; thumbnail: ImageMetadata; playLabel: string; eager?: boolean }
+const { youtubeId, title, thumbnail, playLabel, eager = false } = Astro.props;
+---
+<div>
+  <button class="facade" type="button" data-embed="youtube" data-id={youtubeId} data-title={title} data-track="play-youtube">
+    <Image src={thumbnail} alt="" widths={[480, 800, 1280]} sizes="(min-width: 56rem) 58vw, 100vw" loading={eager ? 'eager' : 'lazy'} quality={72} />
+    <span class="play sub"><svg viewBox="0 0 10 10" aria-hidden="true" fill="currentColor"><path d="M1 0l9 5-9 5z"/></svg>{playLabel}<span class="sr-only">: {title}</span></span>
+  </button>
+</div>

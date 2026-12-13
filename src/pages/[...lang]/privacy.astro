@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { numDate } from '../../lib/events';
+import { useT, langPaths, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const fr = lang === 'fr';
+const l = site.legal;
+const stats = !!site.goatcounter;
+---
+<Base lang={lang} path="/privacy/" title={t('privacy.title')} description={fr ? 'Politique de confidentialité du site d’INKAÏ : aucun cookie, aucun compte, lecteurs tiers chargés uniquement à la demande.' : 'Privacy policy of the INKAÏ website: no cookies, no account, third-party players loaded only on request.'}>
+  <div class="wrap page-head"><h1 class="display h-sec">{t('footer.privacy')}</h1><p class="sub muted" style="margin-top:1rem">{fr ? 'Mise à jour' : 'Updated'} {numDate(l.updated)}</p></div>
+  <div class="wrap legal-text" style="padding-bottom:var(--gap)">
+    {fr ? (
+      <>
+        <h2 class="display">En résumé</h2>
+        <ul>
+          <li>Ce site ne dépose aucun cookie et ne demande ni compte ni inscription.</li>
+          <li>Les lecteurs YouTube et SoundCloud ne sont chargés que si vous cliquez sur lecture.</li>
+          <li>Les polices et les images sont hébergées sur le site : aucun appel à un service tiers à l’ouverture d’une page.</li>
+        </ul>
+        <h2 class="display">Responsable du traitement</h2>
+        <p>{l.publisher} — <a href={`mailto:${l.email}`}>{l.email}</a></p>
+        <h2 class="display">Hébergement</h2>
+        <p>Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis). Comme tout hébergeur, GitHub peut enregistrer des données techniques de connexion, dont l’adresse IP, à des fins de sécurité. Ces données ne nous sont pas accessibles. Voir la déclaration de confidentialité de GitHub.</p>
+        <h2 class="display">Lecteurs audio et vidéo</h2>
+        <p>Quand vous lancez une vidéo ou un titre depuis ce site, le lecteur de YouTube (Google) ou de SoundCloud est chargé. À partir de ce moment, ces services peuvent déposer des cookies et traiter vos données, y compris hors de l’Union européenne, selon leurs propres politiques. Vous pouvez aussi utiliser les liens directs vers ces plateformes.</p>
+        <h2 class="display">Mesure d’audience</h2>
+        {stats
+          ? <p>Nous utilisons GoatCounter pour compter les visites et quelques clics (booking, kit presse, téléchargements). Cet outil fonctionne sans cookie et ne conserve ni adresse IP ni identifiant permettant de vous reconnaître. Aucun consentement n’est donc requis.</p>
+          : <p>Ce site n’utilise actuellement aucun outil de mesure d’audience.</p>}
+        <h2 class="display">Emails</h2>
+        <p>Si vous nous écrivez, votre adresse et votre message sont utilisés uniquement pour vous répondre et assurer le suivi de la demande. Ils ne sont ni vendus ni transmis à des tiers.</p>
+        <h2 class="display">Vos droits</h2>
+        <p>Vous pouvez demander l’accès, la rectification ou la suppression de vos données, ou vous opposer à leur traitement, en écrivant à <a href={`mailto:${l.email}`}>{l.email}</a>. Vous pouvez aussi saisir l’autorité de protection des données de votre pays (en France la CNIL, en Belgique l’APD).</p>
+      </>
+    ) : (
+      <>
+        <h2 class="display">In short</h2>
+        <ul>
+          <li>This site sets no cookies and asks for no account or sign-up.</li>
+          <li>The YouTube and SoundCloud players are loaded only if you press play.</li>
+          <li>Fonts and images are hosted on the site itself: opening a page calls no third-party service.</li>
+        </ul>
+        <h2 class="display">Data controller</h2>
+        <p>{l.publisher} — <a href={`mailto:${l.email}`}>{l.email}</a></p>
+        <h2 class="display">Hosting</h2>
+        <p>The site is hosted on GitHub Pages (GitHub, Inc., USA). Like any host, GitHub may log technical connection data, including IP addresses, for security purposes. We have no access to that data. See GitHub’s privacy statement.</p>
+        <h2 class="display">Audio and video players</h2>
+        <p>When you start a video or a track from this site, the YouTube (Google) or SoundCloud player is loaded. From that moment these services may set cookies and process your data, including outside the European Union, under their own policies. You can also use the direct links to those platforms instead.</p>
+        <h2 class="display">Audience measurement</h2>
+        {stats
+          ? <p>We use GoatCounter to count visits and a few clicks (booking, press kit, downloads). It works without cookies and keeps no IP address or identifier that could recognise you, so no consent is required.</p>
+          : <p>This site currently uses no audience measurement tool.</p>}
+        <h2 class="display">Emails</h2>
+        <p>If you write to us, your address and message are used only to answer you and follow up on the request. They are neither sold nor passed on to third parties.</p>
+        <h2 class="display">Your rights</h2>
+        <p>You can ask to access, correct or delete your data, or object to its processing, by writing to <a href={`mailto:${l.email}`}>{l.email}</a>. You can also contact the data protection authority of your country (CNIL in France, APD/GBA in Belgium).</p>
+      </>
+    )}
+  </div>
+</Base>

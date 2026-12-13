@@ -1,0 +1,48 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Label from '../../components/Label.astro';
+import ReleaseBlock from '../../components/ReleaseBlock.astro';
+import SetBlock from '../../components/SetBlock.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { releases } from '../../data/releases';
+import { sets } from '../../data/sets';
+import { socials } from '../../data/socials';
+import { recording, video } from '../../lib/schema';
+import { useT, langPaths, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const jsonld = [
+  ...(await Promise.all(releases.map(async (r) => recording(r, (await getImage({ src: r.artwork, width: 1200, format: 'jpg' })).src)))),
+  ...(await Promise.all(sets.filter((s) => s.youtubeId).map(async (s) => video(s, lang, (await getImage({ src: s.thumbnail, width: 1280, format: 'jpg' })).src)))),
+];
+const more = socials.filter((s) => ['soundcloud', 'youtube'].includes(s.id));
+---
+<Base lang={lang} path="/music/" title={t('music.title')} description={t('music.desc')} jsonld={jsonld}>
+  <div class="wrap page-head"><h1 class="display h-page">{t('music.h1')}</h1></div>
+
+  <section class="section" id="releases" aria-labelledby="releases-h">
+    <div class="wrap">
+      <div class="section-head"><div><Label>{releases.length.toString().padStart(2, '0')}</Label><h2 class="display h-sec" id="releases-h">{t('music.releases')}</h2></div></div>
+      <div class="stack" style="--s:4rem">
+        {releases.map((r) => <ReleaseBlock release={r} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sets" aria-labelledby="sets-h">
+    <div class="wrap">
+      <div class="section-head"><div><Label>{sets.length.toString().padStart(2, '0')}</Label><h2 class="display h-sec" id="sets-h">{t('music.sets')}</h2></div></div>
+      <div class="stack">
+        {sets.map((s) => <SetBlock set={s} lang={lang} />)}
+      </div>
+      <p class="sub muted" style="margin:3rem 0 .6rem">{t('music.more')}</p>
+      <div class="links">
+        {more.map((s) => <a class="btn ghost" href={s.url} target="_blank" rel="noopener" data-track={`social-${s.id}`}>{s.label} ↗<span class="sr-only"> ({t('ext')})</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <ContactBand lang={lang} />
+</Base>

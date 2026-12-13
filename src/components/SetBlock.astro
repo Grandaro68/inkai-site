@@ -1,0 +1,25 @@
+---
+import Facade from './Facade.astro';
+import type { DjSet } from '../data/sets';
+import { kindLabel } from '../data/sets';
+import { useT, type Lang } from '../lib/i18n';
+interface Props { set: DjSet; lang: Lang; level?: 'h2' | 'h3' }
+const { set: s, lang, level = 'h3' } = Astro.props;
+const t = useT(lang);
+const H = level;
+const yt = `https://www.youtube.com/watch?v=${s.youtubeId}`;
+---
+<article class="split rev">
+  <Facade youtubeId={s.youtubeId!} title={`INKAÏ — ${s.title}`} thumbnail={s.thumbnail} playLabel={t('music.play')} />
+  <div>
+    <p class="sub muted" style="margin-bottom:.6rem">{kindLabel[s.kind][lang]} · {s.durationLabel}</p>
+    <H class="display h-item">{s.title}</H>
+    <p style="margin-top:1rem">{s.description[lang]}</p>
+    <dl class="meta">
+      <dt class="sub">{t('music.recorded')}</dt><dd>{s.place[lang]}, {lang === 'fr' ? s.recorded[lang].toLowerCase() : s.recorded[lang]}</dd>
+      {s.credits.map((c) => <><dt class="sub">{c.role[lang]}</dt><dd>{c.name}</dd></>)}
+    </dl>
+    <a class="btn ghost" href={yt} target="_blank" rel="noopener" data-track="watch-youtube" data-print-url={yt}>{t('cta.watchYoutube')} ↗<span class="sr-only"> ({t('ext')})</span></a>
+    <ul class="url-list print-only"><li><a href={yt}>YouTube</a></li></ul>
+  </div>
+</article>

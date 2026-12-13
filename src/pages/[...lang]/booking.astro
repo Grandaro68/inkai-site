@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Label from '../../components/Label.astro';
+import Socials from '../../components/Socials.astro';
+import { site } from '../../data/site';
+import { href, useT, raw, langPaths, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const c = site.contact;
+const fields = raw(lang, 'booking.fields');
+const mailto = `mailto:${c.email}?subject=${encodeURIComponent(t('booking.subject'))}&body=${encodeURIComponent(t('booking.body'))}`;
+---
+<Base lang={lang} path="/booking/" title={t('booking.title')} description={t('booking.desc')}>
+  <section class="band-red" style="padding-block:clamp(2.5rem,7vw,5.5rem) var(--gap)" aria-labelledby="bk-h">
+    <div class="wrap">
+      <h1 class="display h-page" id="bk-h">{t('booking.h1')}</h1>
+      <p class="lead" style="margin-top:1.5rem">{t('booking.lead')}</p>
+      <div class="email-fit"><a class="email-xl wide" href={`mailto:${c.email}`} data-track="booking-email">{c.email}</a></div>
+      <p><strong>{c.name}</strong> — {c.role[lang]}</p>
+      <div class="btns">
+        <a class="btn solid-dark" href={`mailto:${c.email}`} data-track="booking-email">{t('cta.email')}</a>
+        <button class="btn dark" type="button" data-copy={c.email} data-done={t('cta.copied')} data-track="copy-email">{t('cta.copyEmail')}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="border-top:0">
+    <div class="wrap split">
+      <div>
+        <Label>{t('booking.what')}</Label>
+        <ul class="facts" role="list" style="margin-bottom:1.75rem">
+          {fields.map((f, i) => <li style="display:grid;grid-template-columns:2.5rem 1fr;padding:.8rem 0;border-bottom:1px solid var(--line)"><span class="sub muted">{String(i + 1).padStart(2, '0')}</span><span>{f}</span></li>)}
+        </ul>
+        <a class="btn" href={mailto} data-track="booking-template">{t('booking.template')}</a>
+      </div>
+      <div>
+        <Label>{t('booking.also')}</Label>
+        <Socials lang={lang} />
+        <p class="muted" style="margin-top:2rem">{t('booking.pressLead')}</p>
+        <a class="btn" href={href(lang, '/epk/')} data-track="booking-epk">{t('cta.epk')}</a>
+      </div>
+    </div>
+  </section>
+</Base>

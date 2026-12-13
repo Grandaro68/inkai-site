@@ -1,0 +1,44 @@
+---
+import { href, useT, type Lang } from '../lib/i18n';
+import { site } from '../data/site';
+import Wordmark from './Wordmark.astro';
+import { socials, wechat } from '../data/socials';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const year = new Date().getFullYear();
+---
+<footer class="site-foot">
+  <div class="wrap">
+    <a class="brand display" href={href(lang, '/')} aria-hidden="true" tabindex="-1"><Wordmark /></a>
+    <div class="foot-row sub">
+      <ul role="list">
+        {socials.map((s) => (
+          <li>
+            {s.kind === 'wechat'
+              ? <button type="button" class="sub" data-wechat-open>{s.label}</button>
+              : <a href={s.url} target="_blank" rel="noopener me">{s.label}<span class="sr-only"> ({t('ext')})</span></a>}
+          </li>
+        ))}
+      </ul>
+      <a href={`mailto:${site.contact.email}`} data-track="footer-email">{site.contact.email}</a>
+    </div>
+    <div class="foot-row sub">
+      <span>© {year} {site.name}. {t('footer.rights')}</span>
+      <ul role="list">
+        <li><a href={href(lang, '/legal/')}>{t('footer.legal')}</a></li>
+        <li><a href={href(lang, '/privacy/')}>{t('footer.privacy')}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<dialog class="wechat" aria-labelledby="wechat-title">
+  <h2 class="display" id="wechat-title">{t('wechat.title')}</h2>
+  <img src={wechat.qr} width={wechat.width} height={wechat.height} alt={t('wechat.alt')} loading="lazy" decoding="async" />
+  <p>{t('wechat.how')}</p>
+  <div class="btns">
+    <a class="btn primary" href={wechat.qr} download="INKAI_wechat-qr.jpg" data-track="wechat-download">{t('wechat.save')}</a>
+    <form method="dialog"><button class="btn" type="submit">{t('wechat.close')}</button></form>
+  </div>
+</dialog>

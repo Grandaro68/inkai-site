@@ -1,0 +1,35 @@
+---
+import { href, useT, locales, type Lang } from '../lib/i18n';
+import { site } from '../data/site';
+import Wordmark from './Wordmark.astro';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = useT(lang);
+const items = [
+  { path: '/music/', label: t('nav.music') },
+  { path: '/dates/', label: t('nav.dates') },
+  { path: '/about/', label: t('nav.about') },
+  { path: '/epk/', label: t('nav.epk') },
+];
+---
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand display" href={href(lang, '/')} aria-label={`${site.name} — home`}><Wordmark /></a>
+    <nav class="nav sub" aria-label={t('nav.primary')}>
+      <ul role="list">
+        {items.map((i) => (
+          <li><a href={href(lang, i.path)} aria-current={path === i.path ? 'page' : undefined}>{i.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="lang sub" role="group" aria-label={t('nav.lang')}>
+      {locales.map((l, n) => (
+        <>
+          {n > 0 && <span aria-hidden="true" class="muted">/</span>}
+          <a href={href(l, path)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+        </>
+      ))}
+    </div>
+    <a class="btn primary" href={href(lang, '/booking/')} data-track="nav-booking">{t('nav.booking')}</a>
+  </div>
+</header>

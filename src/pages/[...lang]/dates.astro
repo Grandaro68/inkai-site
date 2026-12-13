@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Label from '../../components/Label.astro';
+import EventRow from '../../components/EventRow.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { site } from '../../data/site';
+import { upcoming, past } from '../../lib/events';
+import { musicEvent } from '../../lib/schema';
+import { useT, langPaths, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const up = upcoming();
+const old = past();
+const jsonld = up.map((e) => musicEvent(e, lang));
+---
+<Base lang={lang} path="/dates/" title={t('dates.title')} description={t('dates.desc')} jsonld={jsonld}>
+  <div class="wrap page-head"><h1 class="display h-page">{t('dates.h1')}</h1></div>
+
+  <section class="section" id="upcoming" aria-labelledby="up-h">
+    <div class="wrap">
+      <div class="section-head"><div><Label>{up.length.toString().padStart(2, '0')}</Label><h2 class="display h-sec" id="up-h">{t('dates.upcoming')}</h2></div></div>
+      <ul class="events" role="list" data-upcoming hidden={up.length === 0}>
+        {up.map((e, i) => <EventRow event={e} lang={lang} featured={i === 0 || !!e.featured} />)}
+      </ul>
+      <p class="lead" data-upcoming-empty hidden={up.length > 0}>{t('dates.none')} <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="past" aria-labelledby="past-h">
+    <div class="wrap">
+      <div class="section-head"><div><Label>{site.territories[lang]}</Label><h2 class="display h-sec" id="past-h">{t('dates.past')}</h2></div></div>
+      <ul class="events" role="list" data-past-list>
+        {old.map((e) => <EventRow event={e} lang={lang} />)}
+      </ul>
+    </div>
+  </section>
+
+  <ContactBand lang={lang} />
+</Base>

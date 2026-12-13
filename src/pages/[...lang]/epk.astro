@@ -1,0 +1,133 @@
+---
+import fs from 'node:fs';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Label from '../../components/Label.astro';
+import Wordmark from '../../components/Wordmark.astro';
+import ReleaseBlock from '../../components/ReleaseBlock.astro';
+import SetBlock from '../../components/SetBlock.astro';
+import Countries from '../../components/Countries.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { site } from '../../data/site';
+import { bios, bioLabels, wordCount, type BioKey } from '../../data/bios';
+import { pressPhotos, pressUsage } from '../../data/press';
+import { releases } from '../../data/releases';
+import { sets } from '../../data/sets';
+import { nextDate, numDate, longDate } from '../../lib/events';
+import { person } from '../../lib/schema';
+import { href, useT, langPaths, paras, locales, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const keys: BioKey[] = ['short', 'standard', 'extended'];
+const next = nextDate();
+const share = await getImage({ src: pressPhotos[0].src, width: 1200, format: 'jpg' });
+const kb = (f: string) => Math.round(fs.statSync(`public/press/photos/${f}`).size / 1024);
+const updated = new Date().toISOString().slice(0, 10);
+const pdf = lang === 'fr' ? '/press/INKAI_EPK_FR.pdf' : '/press/INKAI_EPK.pdf';
+const nav = [
+  ['#overview', t('epk.overview')], ['#bios', t('epk.bios')], ['#photos', t('epk.photos')],
+  ['#listen', t('epk.listen')], ['#appearances', t('epk.appearances')], ['#contact', t('epk.contact')],
+];
+---
+<Base lang={lang} path="/epk/" title={t('epk.title')} description={t('epk.desc')} jsonld={[person(lang, share.src)]}>
+  <div class="wrap page-head">
+    <p class="sub muted print-only">{site.url}{href(lang, '/epk/')} — {t('epk.updated')} {numDate(updated)}</p>
+    <h1 class="display h-page">{t('epk.h1')}</h1>
+    <p class="lead">{t('epk.lead')}</p>
+    <div class="btns" style="margin-top:1.75rem">
+      <button class="btn primary" type="button" data-copy="url" data-done={t('cta.copied')} data-track="epk-copy-link">{t('cta.copyLink')}</button>
+      <a class="btn" href={pdf} download data-track="epk-pdf">{t('cta.downloadPdf')}</a>
+      <a class="btn" href="/press/INKAI_press-photos.zip" download data-track="epk-zip">{t('cta.downloadAll')}</a>
+    </div>
+  </div>
+
+  <nav class="subnav sub" aria-label={t('epk.onThisPage')}>
+    <ul class="wrap" role="list">{nav.map(([h, l]) => <li><a href={h}>{l}</a></li>)}</ul>
+  </nav>
+
+  <section class="section" id="overview" aria-labelledby="overview-h" style="border-top:0">
+    <div class="wrap split">
+      <Image src={pressPhotos[0].src} alt={pressPhotos[0].alt[lang]} widths={[400, 640, 960]} sizes="(min-width: 56rem) 38vw, 100vw" loading="eager" quality={70} />
+      <div>
+        <Label>{t('epk.overview')}</Label>
+        <h2 class="display h-sec" id="overview-h"><Wordmark /></h2>
+        <p class="lead" style="margin:1rem 0 2rem">{site.tagline[lang]} — {site.role[lang]}</p>
+        <dl class="facts">
+          <div><dt class="sub">{t('about.based')}</dt><dd>{site.base[lang]}</dd></div>
+          <div><dt class="sub">{t('about.sound')}</dt><dd>{site.genres.join(', ')}</dd></div>
+          <div><dt class="sub">{t('about.tempo')}</dt><dd>{site.bpm} BPM</dd></div>
+          <div><dt class="sub">{t('about.collective')}</dt><dd>{site.collective.name} — {site.collective.role[lang]}</dd></div>
+          <div><dt class="sub">{t('about.played')}</dt><dd>{site.territories[lang]}</dd></div>
+          {next && <div><dt class="sub">{t('home.next')}</dt><dd><time datetime={next.date}>{numDate(next.date)}</time> — {next.name}, {next.city[lang]}</dd></div>}
+          <div><dt class="sub">{t('nav.booking')}</dt><dd>{site.contact.name} — <a href={`mailto:${site.contact.email}`} data-track="epk-email">{site.contact.email}</a></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bios" aria-labelledby="bios-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><Label>EN / FR</Label><h2 class="display h-sec" id="bios-h">{t('epk.bios')}</h2></div>
+        <div class="links no-print">
+          {locales.map((l) => <a class="btn ghost" href={`/press/INKAI_bio_${l.toUpperCase()}.txt`} download data-track={`bio-txt-${l}`}>{t('epk.txt')} · {l.toUpperCase()}</a>)}
+        </div>
+      </div>
+      <p class="muted">{t('epk.biosLead')}</p>
+      {keys.map((k) => (
+        <article class="bio">
+          <div class="bio-head">
+            <h3 class="display">{bioLabels[k][lang]} <span class="sub muted" style="margin-left:.5em">{wordCount(bios[k][lang])} {t('epk.words')}</span></h3>
+            <button class="btn" type="button" data-copy-from={`bio-${k}`} data-done={t('cta.copied')} data-track={`copy-bio-${k}`}>{t('cta.copy')}</button>
+          </div>
+          <div class="prose" id={`bio-${k}`}>{paras(bios[k][lang]).map((p) => <p>{p}</p>)}</div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="photos" aria-labelledby="photos-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><Label>{pressPhotos.length.toString().padStart(2, '0')}</Label><h2 class="display h-sec" id="photos-h">{t('epk.photos')}</h2></div>
+        <a class="btn primary no-print" href="/press/INKAI_press-photos.zip" download data-track="epk-zip">{t('cta.downloadAll')}</a>
+      </div>
+      <div class="photo-grid">
+        {pressPhotos.map((p) => (
+          <figure class="photo-card" style="margin:0">
+            <Image src={p.src} alt={p.alt[lang]} widths={[320, 480, 720]} sizes="(min-width: 56rem) 30vw, 46vw" quality={68} />
+            <figcaption>
+              <span>{p.caption[lang]}</span>
+              <a class="arrow sub no-print" href={`/press/photos/${p.file}`} download data-track={`photo-${p.id}`}>{t('cta.download')}<span class="sr-only">: {p.caption[lang]}</span></a>
+              <span class="sub muted">{t('epk.original')} · {p.src.width}×{p.src.height} · {kb(p.file)} KB{p.credit ? ` · © ${p.credit}` : ''}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="muted small" style="margin-top:1.5rem">{pressUsage[lang]}</p>
+    </div>
+  </section>
+
+  <section class="section" id="listen" aria-labelledby="listen-h">
+    <div class="wrap">
+      <div class="section-head"><div><Label>{site.genres.join(' / ')}</Label><h2 class="display h-sec" id="listen-h">{t('epk.listen')}</h2></div></div>
+      <ReleaseBlock release={releases[0]} lang={lang} />
+      <div style="margin-top:clamp(3rem,7vw,5rem)"><SetBlock set={sets[0]} lang={lang} /></div>
+    </div>
+  </section>
+
+  <section class="section" id="appearances" aria-labelledby="appearances-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><Label>{site.territories[lang]}</Label><h2 class="display h-sec" id="appearances-h">{t('epk.appearances')}</h2></div>
+        <a class="arrow sub no-print" href={href(lang, '/dates/')}>{t('cta.allDates')}</a>
+      </div>
+      {next && <p class="lead" style="margin-bottom:2.5rem"><span class="sub" style="color:var(--red-hi)">{t('home.next')}</span><br />{longDate(next.date, lang)} — {next.name}, {next.city[lang]}, {next.country[lang]}</p>}
+      <Countries lang={lang} />
+      <p class="muted small" style="margin-top:2rem">{t('epk.rider')}</p>
+    </div>
+  </section>
+
+  <ContactBand lang={lang} heading={t('epk.contact')} showEpk={false} />
+</Base>

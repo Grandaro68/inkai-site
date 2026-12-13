@@ -1,0 +1,95 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Label from '../../components/Label.astro';
+import Wordmark from '../../components/Wordmark.astro';
+import ReleaseBlock from '../../components/ReleaseBlock.astro';
+import SetBlock from '../../components/SetBlock.astro';
+import Countries from '../../components/Countries.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { site } from '../../data/site';
+import { releases } from '../../data/releases';
+import { sets } from '../../data/sets';
+import { bios } from '../../data/bios';
+import { pressPhotos } from '../../data/press';
+import { nextDate, numDate } from '../../lib/events';
+import { person, website, musicEvent } from '../../lib/schema';
+import { href, useT, langPaths, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const hero = pressPhotos[0];
+const next = nextDate();
+const share = await getImage({ src: hero.src, width: 1200, format: 'jpg' });
+const jsonld = [person(lang, share.src), website(), ...(next ? [musicEvent(next, lang)] : [])];
+---
+<Base lang={lang} path="/" title={t('home.title')} description={t('home.desc')} jsonld={jsonld}>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-photo">
+      <Picture src={hero.src} alt={hero.alt[lang]} formats={['avif', 'webp']} widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 60rem) 42vw, 100vw" loading="eager" fetchpriority="high" quality={62} />
+    </div>
+    <div class="hero-text">
+      <h1 class="display hero-name" id="hero-h"><Wordmark /><span class="sr-only"> — {site.tagline[lang]} {site.role[lang]}</span></h1>
+      <p class="hero-pos" aria-hidden="true">
+        <span class="sub">{site.tagline[lang]} — {site.role[lang]}</span>
+        <span class="sub muted">{site.base[lang]} · {site.collective.name}</span>
+      </p>
+      <div class="btns">
+        <a class="btn primary" href={href(lang, '/booking/')} data-track="hero-booking">{t('cta.booking')}</a>
+        <a class="btn" href={href(lang, '/epk/')} data-track="hero-epk">{t('cta.epk')}</a>
+      </div>
+    </div>
+    {next && (
+      <a class="hero-next sub" href={href(lang, '/dates/')} data-next-date={next.date} data-next-tz={next.tz}>
+        <b>{t('home.next')}</b>
+        <span><time datetime={next.date}>{numDate(next.date)}</time> — {next.name}, {next.city[lang]} ({next.cc}) →</span>
+      </a>
+    )}
+    <a class="hero-next sub" href={href(lang, '/dates/')} data-next-empty hidden={!!next}>
+      <b>{t('nav.dates')}</b><span>{t('home.noNext')} →</span>
+    </a>
+  </section>
+
+  <section class="section" aria-labelledby="rel-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><Label>{t('home.release')}</Label><h2 class="sr-only" id="rel-h">{t('home.release')}</h2></div>
+        <a class="arrow sub" href={href(lang, '/music/')}>{t('cta.allMusic')}</a>
+      </div>
+      <ReleaseBlock release={releases[0]} lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="set-h">
+    <div class="wrap">
+      <div class="section-head"><div><Label>{t('home.set')}</Label><h2 class="sr-only" id="set-h">{t('home.set')}</h2></div></div>
+      <SetBlock set={sets[0]} lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="about-h">
+    <div class="wrap split">
+      <div>
+        <Label>{t('home.about')}</Label>
+        <h2 class="display h-sec" id="about-h">{site.genres.join(' / ')}<br /><span style="color:var(--red-hi)">{site.bpm} BPM</span></h2>
+      </div>
+      <div class="prose big">
+        <p>{bios.short[lang]}</p>
+        <a class="arrow sub" href={href(lang, '/about/')}>{t('cta.fullBio')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><Label>{site.territories[lang]}</Label><h2 class="display h-sec" id="app-h">{t('home.appearances')}</h2></div>
+        <a class="arrow sub" href={href(lang, '/dates/')}>{t('cta.allDates')}</a>
+      </div>
+      <Countries lang={lang} />
+    </div>
+  </section>
+
+  <ContactBand lang={lang} />
+</Base>

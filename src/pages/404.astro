@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { useT } from '../lib/i18n';
+const t = useT('en');
+const f = useT('fr');
+---
+<Base lang="en" path="/" title={t('notfound.title')} description={t('notfound.text')} noindex>
+  <div class="wrap page-head" style="min-height:60svh">
+    <h1 class="display h-page">404</h1>
+    <p class="lead">{t('notfound.h1')}. {t('notfound.text')}</p>
+    <p class="lead muted" lang="fr">{f('notfound.h1')}. {f('notfound.text')}</p>
+    <div class="btns" style="margin-top:2rem">
+      <a class="btn primary" href="/">{t('notfound.home')}</a>
+      <a class="btn" href="/fr/" lang="fr">{f('notfound.home')}</a>
+    </div>
+  </div>
+</Base>

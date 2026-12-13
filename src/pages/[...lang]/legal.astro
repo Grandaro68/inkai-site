@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { numDate } from '../../lib/events';
+import { href, useT, langPaths, type Lang } from '../../lib/i18n';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useT(lang);
+const fr = lang === 'fr';
+const l = site.legal;
+---
+<Base lang={lang} path="/legal/" title={t('legal.title')} description={fr ? 'Mentions légales du site officiel d’INKAÏ : éditeur, hébergeur, propriété intellectuelle.' : 'Legal notice of the official INKAÏ website: publisher, host, intellectual property.'}>
+  <div class="wrap page-head"><h1 class="display h-sec">{t('footer.legal')}</h1><p class="sub muted" style="margin-top:1rem">{fr ? 'Mise à jour' : 'Updated'} {numDate(l.updated)}</p></div>
+  <div class="wrap legal-text" style="padding-bottom:var(--gap)">
+    <h2 class="display">{fr ? 'Éditeur' : 'Publisher'}</h2>
+    <p>{fr ? 'Ce site est le site officiel de l’artiste INKAÏ. Il est édité par' : 'This is the official website of the artist INKAÏ. It is published by'} {l.publisher}, {fr ? 'manager de l’artiste et directeur de la publication.' : 'the artist’s manager and publication director.'}<br />{fr ? 'Contact' : 'Contact'} : <a href={`mailto:${l.email}`}>{l.email}</a></p>
+    <h2 class="display">{fr ? 'Hébergeur' : 'Host'}</h2>
+    <p>{l.host}</p>
+    <h2 class="display">{fr ? 'Propriété intellectuelle' : 'Intellectual property'}</h2>
+    <p>{fr
+      ? 'Les textes, photographies, vidéos, visuels et enregistrements présentés sur ce site appartiennent à INKAÏ ou à leurs auteurs respectifs. Toute reproduction est soumise à autorisation, à l’exception des contenus du kit presse, utilisables dans les conditions qui y sont indiquées.'
+      : 'The texts, photographs, videos, visuals and recordings shown on this site belong to INKAÏ or to their respective authors. Any reproduction requires permission, except for the press kit content, which may be used under the conditions stated there.'}
+      {' '}<a href={href(lang, '/epk/')}>{t('cta.epk')}</a></p>
+    <p>{fr
+      ? 'Les noms de lieux, d’événements et de plateformes cités appartiennent à leurs propriétaires respectifs. Leur mention ne signifie aucune affiliation.'
+      : 'Venue, event and platform names mentioned on this site belong to their respective owners. Mentioning them implies no affiliation.'}</p>
+    <h2 class="display">{fr ? 'Liens externes' : 'External links'}</h2>
+    <p>{fr
+      ? 'Ce site renvoie vers des services tiers (plateformes d’écoute, réseaux sociaux, billetteries). Leur contenu et leurs pratiques relèvent de leur seule responsabilité.'
+      : 'This site links to third-party services (streaming platforms, social networks, ticketing). Their content and practices are their own responsibility.'}</p>
+    <p><a class="arrow sub" href={href(lang, '/privacy/')}>{t('footer.privacy')}</a></p>
+  </div>
+</Base>
