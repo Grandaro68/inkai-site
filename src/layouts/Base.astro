@@ -3,6 +3,7 @@ import '@fontsource/krona-one/latin-400.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import '../styles/global.css';
 import displayUrl from '../assets/fonts/Ethnocentric-Regular.otf?url';
+import subUrl from '@fontsource/krona-one/files/krona-one-latin-400-normal.woff2?url';
 import textUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -40,6 +41,7 @@ const canonical = abs(href(lang, path));
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={displayUrl} as="font" type="font/otf" crossorigin />
     <link rel="preload" href={textUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={subUrl} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content="website" />
@@ -55,7 +57,7 @@ const canonical = abs(href(lang, path));
 
     {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
     {site.goatcounter && (
-      <script is:inline data-goatcounter={`https://${site.goatcounter}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
+      <script is:inline data-goatcounter={`https://${site.goatcounter}.goatcounter.com/count`} async src="https://gc.zgo.at/count.js"></script>
     )}
   </head>
   <body>

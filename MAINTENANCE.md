@@ -104,6 +104,9 @@ utilisent tous ce fichier.
 
 ## En attente (backlog)
 
+- Validation des six bios (EN et FR, courte / standard / longue) par INKAÏ elle-même :
+  les textes en ligne sont des rédactions provisoires.
+- Par INKAÏ : mettre le lien du site dans la description de la vidéo YouTube VORST.
 - Accord et crédit de MOKSHA, puis extrait audio hébergé sur le site (accès depuis la Chine).
 - Statut du label « INKAI Records » (affiché par Apple Music et Deezer, non repris ici).
 - Noms des photographes (`credit` dans `press.ts`) et originaux haute définition :

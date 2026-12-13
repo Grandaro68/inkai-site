@@ -39,5 +39,5 @@ export const site = {
 
   // Cookieless statistics (GoatCounter). Leave empty to disable.
   // Once the account exists, put its code here, e.g. 'inkai' for inkai.goatcounter.com
-  goatcounter: '',
+  goatcounter: 'inkai',
 };

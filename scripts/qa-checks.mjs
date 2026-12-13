@@ -53,8 +53,11 @@ for (const w of widths) {
   await ctx.close();
 }
 console.log(`Responsive: ${all.length} pages × ${widths.length} widths`);
-ok(third.size === 0, `third-party requests on load: ${[...third].join(', ')}`);
-console.log(`Third-party requests before any click: ${third.size}`);
+// The cookieless statistics counter is the one accepted third party.
+const stats = [...third].filter((h) => h === 'gc.zgo.at' || h.endsWith('.goatcounter.com'));
+const other = [...third].filter((h) => !stats.includes(h));
+ok(other.length === 0, `third-party requests on load: ${other.join(', ')}`);
+console.log(`Third-party requests before any click: ${other.length} (statistics counter: ${stats.join(', ') || 'off'})`);
 
 // 3. Interactions
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
